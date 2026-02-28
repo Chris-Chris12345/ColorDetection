@@ -1,7 +1,7 @@
 import cv2
 import numpy as np
 
-capture = cv2.VideoCapture(1)
+capture = cv2.VideoCapture(0)
 
 while True:
     ret, frame = capture.read()
@@ -14,7 +14,12 @@ while True:
     lower_red = np.array([0,120,70])
     upper_red = np.array([10,255,255])
 
-    mask = cv2.inRange(hsv,lower_red, upper_red)
+    lower_red2 = np.array([170,120,70])
+    upper_red2 = np.array([180,255,255])
+
+    mask1 = cv2.inRange(hsv,lower_red, upper_red)
+    mask2 = cv2.inRange(hsv,lower_red2,upper_red2)
+    mask = mask1 + mask2
     mask = cv2.GaussianBlur(mask,(5,5),0)
 
     #finding contours
@@ -24,6 +29,8 @@ while True:
         if area > 300:
             x,y,w,h = cv2.boundingRect(i)
             cv2.rectangle(frame,(x,y),(x+w,y+h),(255,0,255),3)
+
+            cv2.putText(frame, "Red color detected", (x, y-10), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0,0,255), 2)
 
     cv2.imshow("Color Detection", frame)
     cv2.imshow("Mask",mask)
